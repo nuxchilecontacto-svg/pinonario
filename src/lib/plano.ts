@@ -22,9 +22,24 @@ export type Ent =
 
 export type Plano = { ancho: number; alto: number; escala: number; escalaTxt: string; ox: number; oy: number; ents: Ent[] };
 
+/** Datos propios de un engranaje recto (si no viene, el plano es de un piñón para cadena). */
+export type DatosEngranaje = {
+  nombre: string; // "m 2" o "DP 10"
+  m: number;
+  dp?: number; // diametral pitch, si se eligió así
+  alfa: number;
+  x: number;
+  k: number;
+  wk: number;
+  sCordal: number;
+  hCordal: number;
+  calidad: string;
+};
+
 export type OpcionesPlano = {
   l: Idioma;
   u: Unidad;
+  engranaje?: DatosEngranaje;
   // Cadena y piñón
   codigo: string; // "ASA 60", "08B"
   normaTxt: string; // "ANSI B29.1", "ISO 606"
@@ -78,6 +93,14 @@ const TX = {
     titulo: (c: string, z: number, h: number) => `Piñón ${c} · Z${z}${h > 1 ? ` · ${h === 2 ? "doble" : "triple"}` : ""}`,
     ref: "Referencia", fecha: "Fecha", gen: "Plano generado en pinonario.com · verifique contra la cadena real antes de fabricar",
     impar: "(Z impar)", mm: "mm", pulg: "pulgadas",
+    g: {
+      modulo: "Módulo", dpTxt: "Diametral pitch", alfa: "Ángulo de presión", x: "Corrección x", perfil: "Perfil de referencia",
+      wk: (k: number) => `Medida sobre ${k} dientes (Wk)`, sc: "Espesor cordal / altura", calidad: "Calidad",
+      dp: "Ø primitivo (d)", de: "Ø exterior (da)", df: "Ø fondo (df)",
+      unaPieza: "Engranaje de una sola pieza", chaflan: (c: string) => `Chaflán de cabeza ${c} × 45° en ambas caras`,
+      titulo: (n: string, z: number) => `Engranaje recto ${n} · Z${z}`,
+      gen: "Plano generado en pinonario.com · verifique la pareja de engranajes antes de fabricar",
+    },
   },
   en: {
     z: "N (teeth)", paso: "Pitch", rodillo: "Roller Ø", norma: "Standard", hileras: "Strands", hil: ["", "Simplex", "Duplex", "Triplex"],
@@ -90,6 +113,14 @@ const TX = {
     titulo: (c: string, z: number, h: number) => `${c} sprocket · ${z}T${h > 1 ? ` · ${h === 2 ? "duplex" : "triplex"}` : ""}`,
     ref: "Reference", fecha: "Date", gen: "Drawing generated at pinonario.com · check against the actual chain before manufacturing",
     impar: "(odd N)", mm: "mm", pulg: "inches",
+    g: {
+      modulo: "Module", dpTxt: "Diametral pitch", alfa: "Pressure angle", x: "Profile shift x", perfil: "Basic rack",
+      wk: (k: number) => `Span over ${k} teeth (Wk)`, sc: "Chordal thickness / height", calidad: "Quality",
+      dp: "Pitch Ø (d)", de: "Outside Ø (da)", df: "Root Ø (df)",
+      unaPieza: "One-piece gear", chaflan: (c: string) => `Tip chamfer ${c} × 45° on both faces`,
+      titulo: (n: string, z: number) => `Spur gear ${n} · ${z}T`,
+      gen: "Drawing generated at pinonario.com · check the gear pair before manufacturing",
+    },
   },
 };
 
@@ -201,8 +232,10 @@ export function generarPlano(o: OpcionesPlano): Plano {
     linea([X(hx), Y(rh) - 3], [X(hx), Y(rbSup) + 2], "eje");
   }
 
-  // ── Dientes (por encima del fondo, sin achurar, con chaflán lateral rx/ba) ──
+  // ── Dientes (por encima del fondo, sin achurar): chaflán lateral rx/ba en piñones, chaflán a 45° en engranajes ──
   const alturaDiente = ra - rf;
+  const g = o.engranaje;
+  const ch45 = g ? Math.min(g.m <= 3 ? 0.5 : g.m <= 8 ? 1 : 1.5, alturaDiente / 3, o.bf1 / 6) : 0;
   let hCh = Math.sqrt(Math.max(2 * o.rx * o.ba - o.ba * o.ba, 0));
   if (hCh > alturaDiente) hCh = alturaDiente;
   const ys = ra - hCh;
@@ -210,7 +243,8 @@ export function generarPlano(o: OpcionesPlano): Plano {
     for (let i = 0; i < n; i++) {
       const x0 = a + i * o.pt, x1 = x0 + o.bf1;
       const izq: [number, number][] = [];
-      for (let k = 0; k <= 8; k++) {
+      if (g) izq.push([x0, ra - ch45], [x0 + ch45, ra]);
+      else for (let k = 0; k <= 8; k++) {
         const y = ys + (hCh * k) / 8;
         izq.push([x0 + o.rx - Math.sqrt(Math.max(o.rx * o.rx - (y - ys) ** 2, 0)), y]);
       }
@@ -340,6 +374,22 @@ export function generarPlano(o: OpcionesPlano): Plano {
     ty += alto;
   };
   const pasoTxt = o.medida.includes('"') ? `${o.medida.split(" x ")[0]} (${C(o.p)})` : C(o.p);
+  if (g) {
+    const dec = (v: number, n = 3) => v.toLocaleString(LOCALE[o.l], { maximumFractionDigits: n });
+    if (g.dp) fila(t.g.dpTxt, `DP ${dec(g.dp)} (m ${dec(g.m)})`);
+    else fila(t.g.modulo, `m ${dec(g.m)}`);
+    fila(t.z, String(o.z));
+    fila(t.g.alfa, `${dec(g.alfa, 1)}°`);
+    fila(t.g.x, dec(g.x));
+    fila(t.g.perfil, "ISO 53");
+    if (g.calidad) fila(t.g.calidad, g.calidad);
+    ty += 3;
+    fila(t.g.dp, C(o.dp));
+    fila(t.g.de, C(o.de));
+    fila(t.g.df, C(o.df));
+    fila(t.g.wk(g.k), C(g.wk));
+    fila(t.g.sc, `${C(g.sCordal)} / ${C(g.hCordal)}`);
+  } else {
   fila(t.z, String(o.z));
   fila(t.paso, pasoTxt);
   fila(t.rodillo, C(o.d1));
@@ -352,6 +402,7 @@ export function generarPlano(o: OpcionesPlano): Plano {
   fila(t.df, C(o.df));
   fila(`${t.mc}${o.z % 2 ? ` ${t.impar}` : ""}`, C(o.dCalibre));
   if (n > 1) fila(t.ranura, `${C(2 * rg)} (${t.prof} ${C(ra - rg)})`);
+  }
 
   // Notas
   ty += 7;
@@ -366,7 +417,8 @@ export function generarPlano(o: OpcionesPlano): Plano {
     const dist = C(b > 0 ? b / 2 : a / 2);
     notas.push(o.chaveta ? t.prisionero(mPris, dist) : t.prisioneroSin(mPris, dist));
   }
-  notas.push(t.unaPieza, t.cotas(o.u === "mm" ? t.mm : t.pulg));
+  if (g) notas.push(t.g.chaflan(C(ch45)));
+  notas.push(g ? t.g.unaPieza : t.unaPieza, t.cotas(o.u === "mm" ? t.mm : t.pulg));
   for (const nota of notas) {
     for (const parte of partir(nota, 44)) {
       texto(tx0, ty, parte, 2.5, { ancla: "start" });
@@ -378,7 +430,7 @@ export function generarPlano(o: OpcionesPlano): Plano {
   // Rótulo
   const ry0 = 172, ry1 = HOJA.alto - HOJA.margen;
   ents.push({ t: "poli", pts: [[tx0, ry0], [HOJA.ancho - HOJA.margen, ry0], [HOJA.ancho - HOJA.margen, ry1], [tx0, ry1]], cerrado: true, e: "grueso" });
-  texto(tx0 + 2, ry0 + 6, t.titulo(o.codigo, o.z, n), 3.2, { ancla: "start", negrita: true });
+  texto(tx0 + 2, ry0 + 6, g ? t.g.titulo(g.nombre, o.z) : t.titulo(o.codigo, o.z, n), 3.2, { ancla: "start", negrita: true });
   linea([tx0, ry0 + 9], [HOJA.ancho - HOJA.margen, ry0 + 9], "fino");
   texto(tx0 + 2, ry0 + 14, `${t.ref}: ${o.referencia || "—"}`, 2.5, { ancla: "start" });
   texto(tx0 + 2, ry0 + 19.5, `${t.fecha}: ${o.fecha}`, 2.5, { ancla: "start" });
@@ -389,7 +441,7 @@ export function generarPlano(o: OpcionesPlano): Plano {
   const m = HOJA.margen;
   ents.push({ t: "poli", pts: [[m, m], [HOJA.ancho - m, m], [HOJA.ancho - m, HOJA.alto - m], [m, HOJA.alto - m]], cerrado: true, e: "grueso" });
   linea([tx0 - 3, m], [tx0 - 3, HOJA.alto - m], "fino");
-  texto(m + 2, HOJA.alto - m - 2, t.gen, 2, { ancla: "start" });
+  texto(m + 2, HOJA.alto - m - 2, g ? t.g.gen : t.gen, 2, { ancla: "start" });
 
   return { ancho: HOJA.ancho, alto: HOJA.alto, escala: s, escalaTxt, ox, oy, ents };
 }

@@ -300,7 +300,7 @@ export function Calculadora({
           <p className="nota">{t.planoNota}</p>
         </div>
         {planoAbierto && (
-          <PlanoPinon l={l} u={u} cadena={cadena} z={zValido} hileras={hileras} r={r}
+          <PlanoPinon l={l} u={u} pieza={{ tipo: "pinon", cadena, z: zValido, hileras, r }}
             cuboInicial={{ con: conCubo, dCubo: dCuboEf, largo: largoEf, agujero: agujeroEf }}
             onCerrar={() => setPlanoAbierto(false)} />
         )}
