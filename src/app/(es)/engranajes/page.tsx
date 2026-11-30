@@ -27,6 +27,54 @@ export default function Engranajes() {
       <CalcEngranajes />
 
       <section className="texto">
+        <h2>Fórmulas de engranajes rectos</h2>
+        <p>
+          Para engranajes de dientes rectos con perfil de evolvente normalizado (ISO 53 / AGMA de profundidad completa), sin
+          desplazamiento de perfil (x = 0). Z = número de dientes, α = ángulo de presión (normalmente 20°).
+        </p>
+        <div className="tabla-wrap">
+          <table className="tabla tabla-formulas">
+            <thead><tr><th>Medida</th><th>Por módulo m (mm)</th><th>Por diametral pitch DP (pulgadas)</th></tr></thead>
+            <tbody>
+              <tr><td>Diámetro primitivo</td><td>d = m · Z</td><td>D = Z ÷ DP</td></tr>
+              <tr><td>Diámetro exterior</td><td>da = m · (Z + 2)</td><td>OD = (Z + 2) ÷ DP</td></tr>
+              <tr><td>Diámetro de fondo</td><td>df = m · (Z − 2,5)</td><td>(Z − 2,5) ÷ DP</td></tr>
+              <tr><td>Altura de cabeza</td><td>ha = m</td><td>1 ÷ DP</td></tr>
+              <tr><td>Altura de pie</td><td>hf = 1,25 · m</td><td>1,25 ÷ DP</td></tr>
+              <tr><td>Altura total del diente</td><td>h = 2,25 · m</td><td>2,25 ÷ DP</td></tr>
+              <tr><td>Paso circular</td><td>p = π · m</td><td>π ÷ DP</td></tr>
+              <tr><td>Espesor del diente en el primitivo</td><td>s = π · m ÷ 2</td><td>π ÷ (2 · DP)</td></tr>
+              <tr><td>Diámetro base</td><td colSpan={2}>db = d · cos α</td></tr>
+              <tr><td>Distancia entre centros</td><td>a = m · (Z1 + Z2) ÷ 2</td><td>C = (Z1 + Z2) ÷ (2 · DP)</td></tr>
+              <tr><td>Conversión</td><td>m = 25,4 ÷ DP</td><td>DP = 25,4 ÷ m</td></tr>
+              <tr><td>Dientes a abarcar para Wk (α = 20°)</td><td colSpan={2}>k = Z ÷ 9 + 0,5, redondeado al entero más cercano</td></tr>
+              <tr><td>Medida sobre k dientes</td><td colSpan={2}>Wk = m · cos α · [π · (k − 0,5) + Z · inv α], con inv 20° = 0,014904</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Ejemplo resuelto: engranaje módulo 2 de 40 dientes</h2>
+        <p>Módulo 2, Z = 40, α = 20°, sin desplazamiento:</p>
+        <ul>
+          <li>Diámetro primitivo: d = 2 × 40 = <b>80 mm</b>.</li>
+          <li>Diámetro exterior (a tornear): da = 2 × (40 + 2) = <b>84 mm</b>.</li>
+          <li>Diámetro de fondo: df = 2 × (40 − 2,5) = <b>75 mm</b>; altura del diente h = 2,25 × 2 = 4,5 mm.</li>
+          <li>Paso circular: p = π × 2 = 6,283 mm; espesor del diente en el primitivo 3,142 mm.</li>
+          <li>Control con pie de metro: k = 40 ÷ 9 + 0,5 = 4,94 → <b>5 dientes</b>; W5 = 2 × 0,9397 × (π × 4,5 + 40 × 0,014904) = <b>27,69 mm</b>.</li>
+          <li>Con calibre de dientes: espesor cordal 3,14 mm medido a una altura cordal de 2,03 mm.</li>
+        </ul>
+
+        <h2>Ejemplo: pareja de 20 y 40 dientes, módulo 2</h2>
+        <ul>
+          <li>Relación de transmisión: 40 ÷ 20 = <b>2 : 1</b>.</li>
+          <li>Distancia entre centros: a = 2 × (20 + 40) ÷ 2 = <b>60 mm</b>.</li>
+          <li>Piñón de 20 dientes: d = 40 mm, da = 44 mm, df = 35 mm, W3 = 15,32 mm.</li>
+          <li>Razón de contacto: 1,64 (sobre 1,2 el engrane es suave; la calculadora la entrega al ingresar el compañero).</li>
+        </ul>
+        <p>
+          En diametral pitch funciona igual: DP 10 con 20 dientes da diámetro primitivo 2,000&quot;, exterior 2,200&quot; y W3 = 0,766&quot;.
+        </p>
+
         <h2>Preguntas frecuentes</h2>
         <details open>
           <summary>¿Cómo se calcula el diámetro exterior de un engranaje?</summary>
@@ -54,6 +102,20 @@ export default function Engranajes() {
           <p>
             Es correr la herramienta hacia afuera (x positivo) o adentro (x negativo) al tallar. Sirve para evitar el rebaje en piñones de
             pocos dientes (bajo 17 a 20°) o para ajustar la distancia entre centros. Cambia da, df, el espesor del diente y Wk.
+          </p>
+        </details>
+        <details>
+          <summary>¿Cuántos dientes mínimo para que no haya rebaje?</summary>
+          <p>
+            Con 20° y sin desplazamiento, 17 dientes (en la práctica se aceptan 14). Con 14,5°, unos 32. Si necesitas menos dientes, usa
+            desplazamiento positivo x ≥ 1 − Z · sen²α ÷ 2: un piñón de 12 dientes a 20° necesita x ≥ 0,30. La calculadora avisa cuando hay rebaje.
+          </p>
+        </details>
+        <details>
+          <summary>¿Qué módulos son normalizados?</summary>
+          <p>
+            Según ISO 54, la serie 1 (preferente) es 1; 1,25; 1,5; 2; 2,5; 3; 4; 5; 6; 8; 10; 12; 16; 20 y 25, y la serie 2 agrega
+            1,125; 1,375; 1,75; 2,25; 2,75; 3,5; 4,5; 5,5; 7; 9; 11; 14; 18 y 22. Conviene usar la serie 1: hay más herramientas disponibles.
           </p>
         </details>
       </section>

@@ -470,3 +470,8 @@ select:focus, input:focus, button:focus-visible, .chip:has(input:focus-visible) 
   .top nav::-webkit-scrollbar { display: none; }
   .top nav a { flex: none; }
 }
+.tit-seccion { font-size: 19px; font-weight: 800; margin: 28px 0 10px; }
+.tabla small { color: var(--ink-3); font-size: 0.85em; }
+.tabla-formulas td, .tabla-formulas th { text-align: left; }
+.tabla-formulas td:not(:first-child) { font-family: var(--f-mono), monospace; font-size: 13.5px; }
+.tabla-formulas td, .tabla-formulas th { white-space: normal; min-width: 120px; }
