@@ -4,6 +4,7 @@ import { CADENAS, type Cadena } from "@/lib/cadenas";
 import { calcularPinon } from "@/lib/calculo";
 import { largo, type Unidad } from "@/lib/formato";
 import { alternativas, codigo, type Idioma } from "@/lib/idioma";
+import { CalcTabla } from "./CalcTabla";
 
 const Z_TABLA = Array.from({ length: 113 }, (_, i) => i + 8); // Z 8 a 120
 
@@ -20,6 +21,13 @@ const TX = {
     z: "Z", thDp: "Diámetro primitivo", thDe: "Diámetro exterior torneado", thDf: "Diámetro de fondo", thMc: "Medida con pie de metro", thCubo: "Diámetro máximo de cubo", cubo: "Cubo máx",
     formula: (iso: boolean) => `Dp = p / sen(180°/Z) · De = ${iso ? "práctica europea dentro del rango ISO 606" : "p·(0,6 + cot(180°/Z))"} · Df = Dp − Ø rodillo · Mc = Df (Z par) o Dp·cos(90°/Z) − Ø rodillo (Z impar).`,
     ver: "Ver también:", base: "/tablas/", calc: "/", u: "mm" as Unidad,
+    faq: "Preguntas frecuentes", tablaTit: (c: string) => `Tabla del piñón ${c} de 8 a 120 dientes`,
+    q1: (c: string) => `¿Qué diámetro exterior tiene un piñón ${c} de 20 dientes?`,
+    a1: (de: string, dp: string, df: string) => `Diámetro exterior ${de}, primitivo ${dp} y de fondo ${df}. Para cualquier número de dientes, Dp = paso ÷ sen(180°/Z); arriba puedes calcularlo y descargar el DXF.`,
+    q2: (c: string) => `¿Cómo fabrico un piñón ${c}?`,
+    a2: "Elige los dientes en la calculadora de arriba: descarga el DXF para cortar el disco con plasma, láser o agua, o genera el plano en PDF o DXF con cubo, agujero y chavetero para el torno.",
+    q3: (c: string) => `¿Sirve un piñón ${c} para otra cadena del mismo paso?`,
+    a3: (otras: string) => otras ? `No conviene: ${otras} tiene el mismo paso pero otro rodillo y ancho, y el diente no calza bien. Usa el piñón de la norma de tu cadena.` : "Usa siempre el piñón de la misma cadena: paso, rodillo y ancho deben coincidir.",
   },
   en: {
     titulo: (c: Cadena) => `${codigo(c, "en")} Sprocket Chart (${pasoTxt(c)} Pitch): 8–120 Teeth, Free`,
@@ -30,6 +38,13 @@ const TX = {
     z: "N", thDp: "Pitch diameter", thDe: "Outside diameter (turned)", thDf: "Bottom diameter", thMc: "Caliper diameter", thCubo: "Max hub diameter", cubo: "Max hub",
     formula: (iso: boolean) => `PD = p / sin(180°/N) · OD = ${iso ? "European practice within the ISO 606 range" : "p·(0.6 + cot(180°/N))"} · BD = PD − roller Ø · CD = BD (even N) or PD·cos(90°/N) − roller Ø (odd N).`,
     ver: "See also:", base: "/en/tables/", calc: "/en/", u: "in" as Unidad,
+    faq: "Frequently asked questions", tablaTit: (c: string) => `${c} sprocket chart, 8 to 120 teeth`,
+    q1: (c: string) => `What is the outside diameter of a 20-tooth ${c} sprocket?`,
+    a1: (de: string, dp: string, df: string) => `Outside diameter ${de}, pitch diameter ${dp} and bottom diameter ${df}. For any tooth count, PD = pitch ÷ sin(180°/N); use the calculator above to get it and download the DXF.`,
+    q2: (c: string) => `How do I make a ${c} sprocket?`,
+    a2: "Pick the tooth count in the calculator above: download the DXF to cut the blank by plasma, laser or waterjet, or create the PDF or DXF drawing with hub, bore and keyway for the lathe.",
+    q3: (c: string) => `Will a ${c} sprocket work with another chain of the same pitch?`,
+    a3: (otras: string) => otras ? `Not reliably: ${otras} has the same pitch but a different roller and width, so the tooth form does not match. Use the sprocket made for your chain.` : "Always use a sprocket made for the same chain: pitch, roller and width must match.",
   },
 };
 
@@ -51,6 +66,7 @@ export function TablaCadena({ c, l }: { c: Cadena; l: Idioma }) {
   const Lmm = (n: number) => largo(n, "mm", l);
   const unidadTxt = t.u === "in" ? '"' : " mm";
   const cod = codigo(c, l);
+  const z20 = filas[12]; // Z = 20
 
   return (
     <div className="pagina">
@@ -58,8 +74,13 @@ export function TablaCadena({ c, l }: { c: Cadena; l: Idioma }) {
       <h1>{t.h1} {c.medida} — {cod}{c.equivalente ? ` (${c.equivalente})` : ""}</h1>
       <p className="sub">
         {t.cadena} {c.norma === "ISO" ? t.iso : t.asa} · {t.paso} {L(c.p)}{unidadTxt} ({Lmm(c.p)} mm) · {t.rodillo} {L(c.d1)}{unidadTxt} ·{" "}
-        {t.ancho} {L(c.b1)}{unidadTxt} · {t.diente} {L(calcularPinon(c, 20).bf1)}{unidadTxt}. {t.nota}
+        {t.ancho} {L(c.b1)}{unidadTxt} · {t.diente} {L(calcularPinon(c, 20).bf1)}{unidadTxt}.
       </p>
+
+      <CalcTabla cadenaId={c.id} l={l} />
+
+      <h2 className="tit-seccion">{t.tablaTit(cod)}</h2>
+      <p className="nota">{t.nota}</p>
 
       <div className="tabla-wrap">
         <table className="tabla">
@@ -91,6 +112,22 @@ export function TablaCadena({ c, l }: { c: Cadena; l: Idioma }) {
       <p className="aviso">{t.ver} {CADENAS.filter((o) => o.p === c.p && o.id !== c.id).map((o) => (
         <Link key={o.id} href={`${t.base}${o.id}/`}>{codigo(o, l)} — {o.medida}</Link>
       ))}</p>
+
+      <section className="texto">
+        <h2>{t.faq}</h2>
+        <details open>
+          <summary>{t.q1(cod)}</summary>
+          <p>{t.a1(`${L(z20.deRec)}${unidadTxt}`, `${L(z20.dp)}${unidadTxt}`, `${L(z20.df)}${unidadTxt}`)}</p>
+        </details>
+        <details>
+          <summary>{t.q2(cod)}</summary>
+          <p>{t.a2}</p>
+        </details>
+        <details>
+          <summary>{t.q3(cod)}</summary>
+          <p>{t.a3(CADENAS.filter((o) => o.p === c.p && o.id !== c.id).map((o) => codigo(o, l)).join(", "))}</p>
+        </details>
+      </section>
     </div>
   );
 }
