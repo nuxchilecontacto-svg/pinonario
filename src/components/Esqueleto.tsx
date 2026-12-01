@@ -42,8 +42,8 @@ export function Esqueleto({ l, children }: { l: Idioma; children: React.ReactNod
       <head>
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
         <script dangerouslySetInnerHTML={{ __html: scriptNoContar }} />
-        {/* Estadísticas sin cookies (Umami); los clics marcados con data-umami-event se cuentan como eventos */}
-        <script defer src="https://cloud.umami.is/script.js" data-website-id={SITIO.umami} data-domains="pinonario.com" />
+        {/* Estadísticas sin cookies (Umami); los clics marcados con data-umami-event se cuentan como eventos; exclude-search: cambiar valores de la calculadora (?z=…) no suma páginas vistas */}
+        <script defer src="https://cloud.umami.is/script.js" data-website-id={SITIO.umami} data-domains="pinonario.com" data-exclude-search="true" />
       </head>
       <body>
         <Cabecera nombre={SITIO.nombre} l={l} />

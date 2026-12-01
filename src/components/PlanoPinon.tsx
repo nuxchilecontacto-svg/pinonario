@@ -22,6 +22,7 @@ const TX = {
     cantidad: "Cantidad", material: "Material", tratamiento: "Tratamiento térmico", referencia: "Referencia / cliente (opcional)",
     pdf: "Imprimir o guardar PDF", dxf: "Descargar DXF del plano", archivo: "plano-pinon", archivoEng: "plano-engranaje",
     calidad: "Calidad (ISO 1328, opcional)",
+    ampliar: "Ampliar plano", reducir: "Ver plano completo", desliza: "Desliza para recorrer el plano.",
     sinChav: "El agujero está fuera del rango de DIN 6885 (6 a 500 mm).",
     av: {
       cubo: (m: string) => `El cubo supera el máximo (${m} mm): la cadena rozará con el cubo.`,
@@ -43,6 +44,7 @@ const TX = {
     cantidad: "Quantity", material: "Material", tratamiento: "Heat treatment", referencia: "Reference / customer (optional)",
     pdf: "Print or save PDF", dxf: "Download drawing DXF", archivo: "sprocket-drawing", archivoEng: "gear-drawing",
     calidad: "Quality (ISO 1328 / AGMA, optional)",
+    ampliar: "Zoom in", reducir: "Fit to screen", desliza: "Swipe to move around the drawing.",
     sinChav: "The bore is outside the DIN 6885 range (6 to 500 mm).",
     av: {
       cubo: (m: string) => `The hub exceeds the maximum (${m} mm): the chain will rub on it.`,
@@ -93,6 +95,7 @@ export function PlanoPinon({
   const [material, setMaterial] = useState(t.materiales[0]);
   const [tratamiento, setTratamiento] = useState(t.tratamientos[0]);
   const [referencia, setReferencia] = useState("");
+  const [zoom, setZoom] = useState(false);
 
   useEffect(() => {
     const d = ref.current;
@@ -224,7 +227,13 @@ export function PlanoPinon({
         </form>
 
         <div className="plano-der">
-          <div className="plano-vista" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div className={`plano-vista${zoom ? " zoom" : ""}`} onClick={() => !zoom && setZoom(true)} dangerouslySetInnerHTML={{ __html: svg }} />
+          <div className="plano-zoom">
+            <button type="button" className="plano-zoom-btn" onClick={() => setZoom(!zoom)} data-umami-event={zoom ? undefined : "plano-zoom"}>
+              {zoom ? t.reducir : <>🔍 {t.ampliar}</>}
+            </button>
+            {zoom && <span className="nota">{t.desliza}</span>}
+          </div>
           <div className="plano-btns">
             <button className="btn-prim" onClick={imprimir} data-umami-event="plano-pdf" data-umami-event-tipo={pieza.tipo} data-umami-event-cadena={cod} data-umami-event-z={z} data-umami-event-hileras={hileras} data-umami-event-cubo={cubo} data-umami-event-chavetero={chaveta ? "si" : "no"}><Icono n="impresora" size={18} /> {t.pdf}</button>
             <button className="btn-dxf" onClick={() => descargar(`${nombre}.dxf`, dxfPlano(plano))} data-umami-event="plano-dxf" data-umami-event-tipo={pieza.tipo} data-umami-event-cadena={cod} data-umami-event-z={z} data-umami-event-hileras={hileras} data-umami-event-cubo={cubo} data-umami-event-chavetero={chaveta ? "si" : "no"}><Icono n="descarga" size={18} /> {t.dxf}</button>
