@@ -90,6 +90,15 @@ export function CalcEngranajes({ l = "es" }: { l?: Idioma }) {
     const q = new URLSearchParams(window.location.search);
     if (q.get("dp")) { setSistema("dp"); setDp(Number(q.get("dp")) || 10); }
     if (Number(q.get("m")) > 0) { setSistema("modulo"); setModulo(Number(q.get("m"))); }
+    // Sin sistema en la URL: se recuerda el último que eligió este visitante (módulo o DP)
+    if (!q.get("dp") && !q.get("m")) {
+      try {
+        const s = localStorage.getItem("engranajes.sistema");
+        if (s === "dp" || s === "modulo") setSistema(s);
+        const un = localStorage.getItem("engranajes.unidad");
+        if (un === "mm" || un === "in") setU(un);
+      } catch {}
+    }
     const zq = Number(q.get("z")); if (zq >= 6 && zq <= 300) setZ(zq);
     if (q.get("a") === "14.5") setAlfa(14.5);
     if (q.get("x")) setXTxt(q.get("x")!);
@@ -144,7 +153,7 @@ export function CalcEngranajes({ l = "es" }: { l?: Idioma }) {
           <span className="etq"><b>1</b> {t.sistema}</span>
           <div className="seg" role="radiogroup" aria-label={t.sistema}>
             {((en ? ["dp", "modulo"] : ["modulo", "dp"]) as Sistema[]).map((s) => (
-              <button key={s} role="radio" aria-checked={sistema === s} className={sistema === s ? "on" : ""} onClick={() => setSistema(s)}>{s === "modulo" ? t.modulo : t.dp}</button>
+              <button key={s} role="radio" aria-checked={sistema === s} className={sistema === s ? "on" : ""} onClick={() => { setSistema(s); try { localStorage.setItem("engranajes.sistema", s); } catch {} }}>{s === "modulo" ? t.modulo : t.dp}</button>
             ))}
           </div>
           <div className="select">
@@ -197,8 +206,8 @@ export function CalcEngranajes({ l = "es" }: { l?: Idioma }) {
           <div className="campo">
             <span className="etq etq-ico"><Icono n="regla" size={17} /> {t.unidades}</span>
             <div className="seg chico">
-              <button className={u === "mm" ? "on" : ""} onClick={() => setU("mm")}>mm</button>
-              <button className={u === "in" ? "on" : ""} onClick={() => setU("in")}>{t.pulgadas}</button>
+              <button className={u === "mm" ? "on" : ""} onClick={() => { setU("mm"); try { localStorage.setItem("engranajes.unidad", "mm"); } catch {} }}>mm</button>
+              <button className={u === "in" ? "on" : ""} onClick={() => { setU("in"); try { localStorage.setItem("engranajes.unidad", "in"); } catch {} }}>{t.pulgadas}</button>
             </div>
           </div>
           <label className="mini">{t.agujero}

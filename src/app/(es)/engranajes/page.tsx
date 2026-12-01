@@ -2,14 +2,40 @@ import type { Metadata } from "next";
 import { alternativas } from "@/lib/idioma";
 import { CalcEngranajes } from "@/components/CalcEngranajes";
 import { DatosApp } from "@/components/DatosApp";
+import { num } from "@/lib/formato";
+
+/** Equivalencias DP ↔ módulo, con el módulo normalizado (ISO 54) más cercano para mostrar que no son intercambiables. */
+const DPS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 24, 32];
+const MODULOS_ISO = [1, 1.125, 1.25, 1.375, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 25, 28, 32];
+function TablaDP() {
+  return (
+    <div className="tabla-wrap">
+      <table className="tabla">
+        <thead><tr><th>DP</th><th>Módulo equivalente (mm)</th><th>Paso circular (pulg.)</th><th>Altura del diente (mm)</th><th>Módulo normalizado más cercano</th></tr></thead>
+        <tbody>
+          {DPS.map((dp) => {
+            const m = 25.4 / dp;
+            const cerca = MODULOS_ISO.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
+            return (
+              <tr key={dp}>
+                <td><b>DP {num(dp, dp % 1 ? 2 : 0)}</b></td><td>{num(m, 3)}</td><td>{num(Math.PI / dp, 4)}</td><td>{num(2.25 * m, 2)}</td>
+                <td>m {cerca.toLocaleString("es-CL", { maximumFractionDigits: 3 })} ({num(((cerca - m) / m) * 100, 1)} %)</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export const metadata: Metadata = {
-  title: { absolute: "Calculadora de Engranajes Gratis: Medidas, Wk y DXF" },
+  title: { absolute: "Calculadora de Engranajes: Módulo o DP, Medidas y DXF" },
   description:
-    "Ingresa módulo (o DP) y dientes y obtén gratis diámetros, medida Wk para controlar con pie de metro, distancia entre centros y el DXF del perfil.",
+    "Calcula gratis engranajes por módulo o diametral pitch (DP): diámetros, medida Wk para el pie de metro, distancia entre centros, plano y DXF del perfil.",
   alternates: alternativas("/engranajes/", "/en/gears/", "es"),
   openGraph: {
-    title: "Calculadora de Engranajes Gratis: Medidas, Wk y DXF",
+    title: "Calculadora de Engranajes: Módulo o DP, Medidas y DXF",
     description: "Engranajes rectos ISO 53: diámetros, Wk, espesor cordal, pareja y DXF para corte. Módulo o diametral pitch.",
     images: [{ url: "/img/taller-engranajes.jpg", width: 427, height: 760 }],
   },
@@ -21,8 +47,8 @@ export default function Engranajes() {
       <DatosApp nombre="Calculadora de engranajes rectos" descripcion={metadata.description as string} ruta="/engranajes/" l="es" />
       <div className="intro">
         <span className="ceja">Engranajes rectos</span>
-        <h1>Calculadora de engranajes por módulo</h1>
-        <p>Módulo (o diametral pitch) y número de dientes: todas las medidas para tallar y controlar el engranaje, la pareja y el DXF del perfil.</p>
+        <h1>Calculadora de engranajes por módulo o diametral pitch</h1>
+        <p>Módulo o diametral pitch (DP) y número de dientes: todas las medidas para tallar y controlar el engranaje, la pareja, el plano de fabricación y el DXF del perfil.</p>
       </div>
       <CalcEngranajes />
 
@@ -75,7 +101,40 @@ export default function Engranajes() {
           En diametral pitch funciona igual: DP 10 con 20 dientes da diámetro primitivo 2,000&quot;, exterior 2,200&quot; y W3 = 0,766&quot;.
         </p>
 
+        <h2>Engranajes en diametral pitch (DP)</h2>
+        <p>
+          El diametral pitch es el sistema americano: cuántos dientes hay por cada pulgada de diámetro primitivo. Es muy común en
+          maquinaria de origen estadounidense (minería, agrícola, máquinas-herramienta) y en México. Un DP mayor es un diente más chico:
+          DP 3 es un diente grande, como un módulo 8,5; DP 20 es fino, como un módulo 1,27. En la calculadora elija
+          «Diametral pitch» y, si quiere, las cotas en pulgadas: la página recuerda su elección.
+        </p>
+        <TablaDP />
+
+        <h2>Ejemplo resuelto: DP 10 con 28 dientes</h2>
+        <ul>
+          <li>Diámetro primitivo: D = 28 ÷ 10 = <b>2,800&quot;</b> (71,12 mm).</li>
+          <li>Diámetro exterior: (28 + 2) ÷ 10 = <b>3,000&quot;</b> (76,20 mm).</li>
+          <li>Diámetro de fondo: (28 − 2,5) ÷ 10 = <b>2,550&quot;</b> (64,77 mm).</li>
+          <li>Módulo equivalente: 25,4 ÷ 10 = 2,54 mm. Medida sobre 4 dientes: <b>W4 = 27,24 mm</b> (1,072&quot;).</li>
+        </ul>
+
         <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Cómo sé si un engranaje es de módulo o de diametral pitch?</summary>
+          <p>
+            Mida el diámetro exterior y cuente los dientes. Calcule m = da ÷ (Z + 2) en mm y DP = (Z + 2) ÷ da en pulgadas: el que dé un
+            valor redondo es el correcto. Por ejemplo, 28 dientes y 76,2 mm (3,000&quot;): m = 2,54 (no es normalizado) y DP = 30 ÷ 3 = 10
+            exacto, así que es DP 10.
+          </p>
+        </details>
+        <details>
+          <summary>¿Puedo reemplazar un engranaje DP por uno de módulo?</summary>
+          <p>
+            No, aunque se parezcan. DP 10 equivale a módulo 2,54, y el módulo normalizado más cercano es 2,5: el paso difiere 1,6 % y
+            después de unos pocos dientes ya no engranan bien. El repuesto debe tallarse con el mismo DP (o el mismo módulo) y el mismo
+            ángulo de presión que su pareja.
+          </p>
+        </details>
         <details open>
           <summary>¿Cómo se calcula el diámetro exterior de un engranaje?</summary>
           <p>
