@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Calculadora } from "@/components/Calculadora";
 import { Icono } from "@/components/Iconos";
 import { alternativas } from "@/lib/idioma";
@@ -86,6 +87,28 @@ export default function Home() {
         <details>
           <summary>Does it work for plate wheels without a hub?</summary>
           <p>Yes: untick “Sprocket with hub” and the calculator uses the tooth width for stock size and weight.</p>
+        </details>
+        <details>
+          <summary>How do I know if a sprocket is worn?</summary>
+          <p>
+            Look at the teeth: hooked or “shark fin” teeth, a polished wear band on one side of the tooth, thinned tips, or the chain riding
+            high on the teeth and skipping under load. A worn chain wears the sprocket, so check the chain too: if it is stretched about 2–3 %
+            over its nominal length (check the chain maker’s limit), replace the chain and both sprockets together.
+          </p>
+        </details>
+        <details>
+          <summary>How many teeth should a sprocket have?</summary>
+          <p>
+            For smooth running, 17 or more teeth on the small sprocket; fewer teeth make the chain hit harder and wear faster. See{" "}
+            <Link href="/en/guides/how-many-teeth-sprocket/">how many teeth a sprocket should have</Link>.
+          </p>
+        </details>
+        <details>
+          <summary>Which sprocket do I have?</summary>
+          <p>
+            Count the teeth and measure the outside diameter and the pitch, then use the <Link href="/en/identify/">sprocket identifier</Link>.
+            The step-by-step method is in <Link href="/en/guides/how-to-measure-a-sprocket/">how to measure a sprocket</Link>.
+          </p>
         </details>
       </section>
     </>

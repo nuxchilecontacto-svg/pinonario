@@ -28,11 +28,16 @@ export function MaterialTratamiento() {
       <p className="nota-tabla">Valores orientativos. La dureza real depende del proceso, la sección de la pieza y el proveedor del tratamiento.</p>
 
       <h2>Los tratamientos térmicos, en simple</h2>
-      <h3>Temple por inducción de los dientes</h3>
+      <h3>Temple superficial de los dientes (inducción o llama)</h3>
       <p>
         Una bobina calienta solo la zona de los dientes y se enfría de inmediato. Queda una capa dura donde trabaja la cadena o el
         engranaje compañero, y el resto de la pieza (cubo, agujero) queda blando. Es la opción más usada para piñones de cadena en 1045
         y 4140: dientes resistentes al desgaste y un cubo que se puede seguir mecanizando.
+      </p>
+      <p>
+        El temple a la llama logra lo mismo con un soplete en vez de una bobina: es más artesanal y la dureza queda menos pareja, pero
+        sirve para piñones muy grandes o piezas únicas donde no hay un equipo de inducción del tamaño necesario. En ambos casos se pide
+        en el plano como «dientes templados superficialmente, 48–55 HRC».
       </p>
       <h3>Bonificado (temple y revenido completo)</h3>
       <p>

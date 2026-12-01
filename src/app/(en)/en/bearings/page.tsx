@@ -18,7 +18,7 @@ export default function Bearings() {
       <DatosApp nombre="Bearing size lookup" descripcion={metadata.description as string} ruta="/en/bearings/" l="en" />
       <div className="intro">
         <span className="ceja">Bearings</span>
-        <h1>Bearing size lookup by number</h1>
+        <h1>Bearing size finder: look up by number or size</h1>
         <p>Type the number stamped on the bearing, or measure bore, outside diameter and width with a caliper, to know which bearing it is and how to order it in any brand.</p>
       </div>
       <BuscadorRodamientos l="en" />
@@ -30,6 +30,13 @@ export default function Bearings() {
 
         <h2>FAQ</h2>
         <details open>
+          <summary>How do I find a bearing by its size?</summary>
+          <p>
+            Measure the bore (d), outside diameter (D) and width (B) with a caliper and enter them in the search above: it lists the
+            standard bearings that match within a few tenths of a millimeter. For example, 25 × 52 × 15 mm is a 6205 in every brand.
+          </p>
+        </details>
+        <details>
           <summary>How do I find the bore size from the bearing number?</summary>
           <p>
             On 4-digit bearings, the last two digits times 5 give the bore in mm: 6205 → 05 × 5 = 25 mm. The exceptions are 00 = 10

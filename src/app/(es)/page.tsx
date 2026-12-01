@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { alternativas } from "@/lib/idioma";
 import { Calculadora } from "@/components/Calculadora";
 import { Icono } from "@/components/Iconos";
@@ -86,6 +87,29 @@ export default function Inicio() {
         <details>
           <summary>¿Sirve para coronas sin cubo?</summary>
           <p>Sí: desmarca “Piñón con cubo” y la calculadora toma el espesor del dentado para el material y el peso.</p>
+        </details>
+        <details>
+          <summary>¿Cómo saco las medidas de un piñón que tengo en la mano?</summary>
+          <p>
+            Cuenta los dientes, mide el paso entre rodillos de la cadena (o entre dientes) y el diámetro exterior con pie de metro. Con esos
+            datos <Link href="/identificar/">identificas la cadena</Link> y la calculadora entrega el resto. Paso a paso en la guía{" "}
+            <Link href="/guias/como-medir-un-pinon/">cómo medir un piñón</Link>.
+          </p>
+        </details>
+        <details>
+          <summary>¿Cuánto pesa un piñón?</summary>
+          <p>
+            Depende de la cadena, los dientes y el cubo. En la tarjeta «Material y peso» la calculadora entrega el peso bruto del material
+            de partida y el peso aproximado del piñón terminado en acero, con el cubo que elijas. Por ejemplo, un piñón ASA 60 (3/4&quot;) de
+            17 dientes con el cubo propuesto pesa cerca de 1,7 kg terminado.
+          </p>
+        </details>
+        <details>
+          <summary>¿Cuántos dientes debe tener el piñón?</summary>
+          <p>
+            Para marcha suave, 17 o más dientes en el piñón chico; con menos, la cadena golpea y se desgasta más rápido. Ver la guía{" "}
+            <Link href="/guias/como-elegir-numero-de-dientes/">cómo elegir el número de dientes</Link>.
+          </p>
         </details>
       </section>
     </>

@@ -13,7 +13,7 @@ const pasoTxt = (c: Cadena) => (c.medida.includes('"') ? c.medida.split(" x ")[0
 
 const TX = {
   es: {
-    titulo: (c: Cadena) => `Piñón ${c.codigo} (paso ${pasoTxt(c)}): Medidas de Z8 a Z120, Gratis`,
+    titulo: (c: Cadena) => `Piñón y Cadena ${c.codigo} (paso ${pasoTxt(c)}): Medidas Z8 a Z120`,
     desc: (c: Cadena, dp: string, de: string) => `Tabla gratis del piñón ${c.codigo}: Dp, De, fondo, medida de control y cubo máximo de Z8 a Z120. Ej.: Z20 = Dp ${dp} y De ${de} mm. Sin catálogos.`,
     tablas: "Tablas", h1: "Tabla de piñones", cadena: "Cadena", iso: "europea ISO 606 / DIN 8187", asa: "americana ANSI B29.1 (ASA)",
     paso: "paso", rodillo: "rodillo Ø", ancho: "ancho interior", diente: "ancho de diente simple",
@@ -26,11 +26,13 @@ const TX = {
     a1: (de: string, dp: string, df: string) => `Diámetro exterior ${de}, primitivo ${dp} y de fondo ${df}. Para cualquier número de dientes, Dp = paso ÷ sen(180°/Z); arriba puedes calcularlo y descargar el DXF.`,
     q2: (c: string) => `¿Cómo fabrico un piñón ${c}?`,
     a2: "Elige los dientes en la calculadora de arriba: descarga el DXF para cortar el disco con plasma, láser o agua, o genera el plano en PDF o DXF con cubo, agujero y chavetero para el torno.",
+    q0: (c: string) => `¿Qué medidas tiene la cadena ${c}?`,
+    a0: (p: string, d1: string, b1: string) => `Paso ${p}, rodillo de ${d1} de diámetro y ancho interior de ${b1}. Son las medidas que definen el piñón: con ellas se calcula el fondo del diente y su ancho.`,
     q3: (c: string) => `¿Sirve un piñón ${c} para otra cadena del mismo paso?`,
     a3: (otras: string) => otras ? `No conviene: ${otras} tiene el mismo paso pero otro rodillo y ancho, y el diente no calza bien. Usa el piñón de la norma de tu cadena.` : "Usa siempre el piñón de la misma cadena: paso, rodillo y ancho deben coincidir.",
   },
   en: {
-    titulo: (c: Cadena) => `${codigo(c, "en")} Sprocket Chart (${pasoTxt(c)} Pitch): 8–120 Teeth, Free`,
+    titulo: (c: Cadena) => `${codigo(c, "en")} Chain Sprocket Chart (${pasoTxt(c)} Pitch): 8–120 Teeth`,
     desc: (c: Cadena, dp: string, de: string) => `Free ${codigo(c, "en")} sprocket chart: pitch, outside, bottom and caliper diameters plus max hub for 8 to 120 teeth. 20T: PD ${dp}", OD ${de}".`,
     tablas: "Tables", h1: "Sprocket chart", cadena: "Chain", iso: "European ISO 606 / DIN 8187", asa: "American ANSI B29.1",
     paso: "pitch", rodillo: "roller Ø", ancho: "inner width", diente: "simplex tooth width",
@@ -43,6 +45,8 @@ const TX = {
     a1: (de: string, dp: string, df: string) => `Outside diameter ${de}, pitch diameter ${dp} and bottom diameter ${df}. For any tooth count, PD = pitch ÷ sin(180°/N); use the calculator above to get it and download the DXF.`,
     q2: (c: string) => `How do I make a ${c} sprocket?`,
     a2: "Pick the tooth count in the calculator above: download the DXF to cut the blank by plasma, laser or waterjet, or create the PDF or DXF drawing with hub, bore and keyway for the lathe.",
+    q0: (c: string) => `What are the ${c} chain dimensions?`,
+    a0: (p: string, d1: string, b1: string) => `Pitch ${p}, roller diameter ${d1} and inner width ${b1}. These define the sprocket: the tooth bottom and tooth width are calculated from them.`,
     q3: (c: string) => `Will a ${c} sprocket work with another chain of the same pitch?`,
     a3: (otras: string) => otras ? `Not reliably: ${otras} has the same pitch but a different roller and width, so the tooth form does not match. Use the sprocket made for your chain.` : "Always use a sprocket made for the same chain: pitch, roller and width must match.",
   },
@@ -122,6 +126,10 @@ export function TablaCadena({ c, l }: { c: Cadena; l: Idioma }) {
         <details>
           <summary>{t.q2(cod)}</summary>
           <p>{t.a2}</p>
+        </details>
+        <details>
+          <summary>{t.q0(cod)}</summary>
+          <p>{t.a0(`${L(c.p)}${unidadTxt}`, `${L(c.d1)}${unidadTxt}`, `${L(c.b1)}${unidadTxt}`)}</p>
         </details>
         <details>
           <summary>{t.q3(cod)}</summary>

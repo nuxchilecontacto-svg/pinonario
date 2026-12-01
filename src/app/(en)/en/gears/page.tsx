@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CalcEngranajes } from "@/components/CalcEngranajes";
 import { alternativas } from "@/lib/idioma";
 import { DatosApp } from "@/components/DatosApp";
+import { TablaDP } from "@/components/TablaDP";
 
 export const metadata: Metadata = {
   title: { absolute: "Free Spur Gear Calculator (DP or Module): Sizes and DXF" },
@@ -74,7 +75,21 @@ export default function Gears() {
           In metric it works the same way: module 2 with 40 teeth gives d = 80 mm, da = 84 mm, df = 75 mm and W5 = 27.69 mm.
         </p>
 
+        <h2>DP to module conversion chart</h2>
+        <p>
+          Module (mm) = 25.4 ÷ DP. The two systems are not interchangeable: the nearest standard module is always a little off, and that
+          small pitch error adds up after a few teeth. Replace a DP gear with the same DP, and a module gear with the same module.
+        </p>
+        <TablaDP l="en" />
+
         <h2>Frequently asked questions</h2>
+        <details>
+          <summary>How do I convert diametral pitch to module?</summary>
+          <p>
+            Divide 25.4 by the diametral pitch: DP 10 = module 2.54, DP 4 = module 6.35, DP 3 = module 8.467. To go the other way,
+            DP = 25.4 ÷ module. The chart above lists the common pitches with the nearest standard module and how far off it is.
+          </p>
+        </details>
         <details open>
           <summary>How do you calculate the outside diameter of a spur gear?</summary>
           <p>

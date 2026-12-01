@@ -2,32 +2,7 @@ import type { Metadata } from "next";
 import { alternativas } from "@/lib/idioma";
 import { CalcEngranajes } from "@/components/CalcEngranajes";
 import { DatosApp } from "@/components/DatosApp";
-import { num } from "@/lib/formato";
-
-/** Equivalencias DP ↔ módulo, con el módulo normalizado (ISO 54) más cercano para mostrar que no son intercambiables. */
-const DPS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20, 24, 32];
-const MODULOS_ISO = [1, 1.125, 1.25, 1.375, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 25, 28, 32];
-function TablaDP() {
-  return (
-    <div className="tabla-wrap">
-      <table className="tabla">
-        <thead><tr><th>DP</th><th>Módulo equivalente (mm)</th><th>Paso circular (pulg.)</th><th>Altura del diente (mm)</th><th>Módulo normalizado más cercano</th></tr></thead>
-        <tbody>
-          {DPS.map((dp) => {
-            const m = 25.4 / dp;
-            const cerca = MODULOS_ISO.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
-            return (
-              <tr key={dp}>
-                <td><b>DP {num(dp, dp % 1 ? 2 : 0)}</b></td><td>{num(m, 3)}</td><td>{num(Math.PI / dp, 4)}</td><td>{num(2.25 * m, 2)}</td>
-                <td>m {cerca.toLocaleString("es-CL", { maximumFractionDigits: 3 })} ({num(((cerca - m) / m) * 100, 1)} %)</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+import { TablaDP } from "@/components/TablaDP";
 
 export const metadata: Metadata = {
   title: { absolute: "Calculadora de Engranajes: Módulo o DP, Medidas y DXF" },
@@ -108,7 +83,7 @@ export default function Engranajes() {
           DP 3 es un diente grande, como un módulo 8,5; DP 20 es fino, como un módulo 1,27. En la calculadora elija
           «Diametral pitch» y, si quiere, las cotas en pulgadas: la página recuerda su elección.
         </p>
-        <TablaDP />
+        <TablaDP l="es" />
 
         <h2>Ejemplo resuelto: DP 10 con 28 dientes</h2>
         <ul>
@@ -125,6 +100,28 @@ export default function Engranajes() {
             Mida el diámetro exterior y cuente los dientes. Calcule m = da ÷ (Z + 2) en mm y DP = (Z + 2) ÷ da en pulgadas: el que dé un
             valor redondo es el correcto. Por ejemplo, 28 dientes y 76,2 mm (3,000&quot;): m = 2,54 (no es normalizado) y DP = 30 ÷ 3 = 10
             exacto, así que es DP 10.
+          </p>
+        </details>
+        <details>
+          <summary>¿Cuántos dientes lleva un engranaje de cierto diámetro?</summary>
+          <p>
+            Depende del módulo. Si el diámetro es el primitivo, Z = d ÷ m; si es el exterior, Z = da ÷ m − 2. Por ejemplo, para 300 mm de
+            diámetro exterior: módulo 3 da 98 dientes, módulo 5 da 58 y módulo 6 da 48. En DP, Z = DP × diámetro exterior (pulg.) − 2.
+          </p>
+        </details>
+        <details>
+          <summary>¿Cómo se mide el espesor del diente con calibre (espesor cordal)?</summary>
+          <p>
+            Con un calibre de dientes: se ajusta la altura cordal hc desde la punta y se mide el espesor cordal sc. Sin desplazamiento,
+            sc = d · sen(90° ÷ Z) y hc = m + d ÷ 2 · (1 − cos(90° ÷ Z)). Para módulo 2 y 20 dientes, sc = 3,14 mm y hc = 2,06 mm. La
+            calculadora los entrega para cualquier engranaje, junto con la medida Wk para el pie de metro.
+          </p>
+        </details>
+        <details>
+          <summary>¿Qué ancho de diente (ancho de cara) debe tener un engranaje?</summary>
+          <p>
+            Como regla práctica, entre 8 y 12 veces el módulo: para módulo 2, de 16 a 24 mm. Más ancho reparte mejor la carga pero exige
+            más precisión de alineación; el piñón suele hacerse algo más ancho que la rueda.
           </p>
         </details>
         <details>

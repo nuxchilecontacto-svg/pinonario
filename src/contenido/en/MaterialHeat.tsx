@@ -28,11 +28,16 @@ export function MaterialHeat() {
       <p className="nota-tabla">Typical values. Actual hardness depends on the process, the part section and the heat-treat supplier.</p>
 
       <h2>Heat treatments, in plain words</h2>
-      <h3>Induction hardening of the teeth</h3>
+      <h3>Surface hardening of the teeth (induction or flame)</h3>
       <p>
         A coil heats only the tooth zone, which is quenched right away. You get a hard layer where the chain or mating gear works, while
         the rest of the part (hub, bore) stays soft. It is the most common choice for roller chain sprockets in 1045 and 4140: wear-resistant
         teeth and a hub you can still machine.
+      </p>
+      <p>
+        Flame hardening does the same job with a torch instead of a coil. It is less uniform, but it works for very large sprockets or
+        one-off parts where no induction coil of the right size is available. On the drawing, call it out as “teeth surface hardened,
+        48–55 HRC”.
       </p>
       <h3>Quench and temper (through hardening)</h3>
       <p>
