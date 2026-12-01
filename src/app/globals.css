@@ -497,3 +497,16 @@ select:focus, input:focus, button:focus-visible, .chip:has(input:focus-visible) 
 .calc-tabla-btns .btn-prim { border-radius: 10px; }
 .calc-tabla-btns .btn-dxf { width: auto; padding: 10px 16px; }
 @media (max-width: 720px) { .calc-tabla-in { grid-template-columns: 1fr; } .calc-tabla-dibujo { max-width: 240px; margin: 0 auto; } .calc-tabla-res { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Roscas trapezoidales / ACME */
+.rosca-entradas { display: grid; grid-template-columns: 1.3fr 1fr 0.8fr; gap: 10px; }
+.rosca-entradas .input-grande { width: 100%; min-width: 0; }
+.rosca-roces { grid-auto-flow: row; grid-template-columns: 1fr; margin-bottom: 8px; }
+.rosca-roces button { text-align: left; padding: 7px 10px; font-weight: 550; }
+.entradas-3 { grid-template-columns: 1fr 1fr 1fr; }
+.tarjeta-ancha { grid-column: 1 / -1; }
+@media (max-width: 560px) {
+  .rosca-entradas { grid-template-columns: 1fr 1fr; }
+  .rosca-entradas .campo:first-child { grid-column: 1 / -1; }
+  .entradas-3 { grid-template-columns: 1fr 1fr; }
+}

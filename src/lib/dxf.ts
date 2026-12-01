@@ -155,3 +155,19 @@ export function descargar(nombre: string, contenido: string, tipo = "application
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** DXF R12 con varias polilíneas, cada una en su capa (perfiles de rosca, plantillas de herramienta). */
+export function dxfPolilineas(polis: { capa: string; color: number; pts: [number, number][]; cerrado?: boolean }[]): string {
+  const L: string[] = [];
+  const fmt = (n: number) => (Math.abs(n) < 1e-9 ? "0" : n.toFixed(5).replace(/\.?0+$/, ""));
+  const g = (c: number, v: string | number) => L.push(String(c), typeof v === "number" ? fmt(v) : v);
+  g(0, "SECTION"); g(2, "HEADER"); g(9, "$ACADVER"); g(1, "AC1009"); g(9, "$INSUNITS"); g(70, 4); g(9, "$MEASUREMENT"); g(70, 1); g(0, "ENDSEC");
+  g(0, "SECTION"); g(2, "ENTITIES");
+  for (const p of polis) {
+    g(0, "POLYLINE"); g(8, p.capa); g(62, p.color); g(66, 1); g(10, 0); g(20, 0); g(30, 0); g(70, p.cerrado ? 1 : 0);
+    for (const [x, y] of p.pts) { g(0, "VERTEX"); g(8, p.capa); g(10, x); g(20, y); g(30, 0); }
+    g(0, "SEQEND"); g(8, p.capa);
+  }
+  g(0, "ENDSEC"); g(0, "EOF");
+  return L.join("\r\n") + "\r\n";
+}

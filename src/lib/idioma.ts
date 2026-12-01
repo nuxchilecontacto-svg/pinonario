@@ -13,6 +13,8 @@ export const RUTAS: { es: string; en: string }[] = [
   { es: "/cremalleras/", en: "/en/racks/" },
   { es: "/rodamientos/", en: "/en/bearings/" },
   { es: "/chavetas/", en: "/en/keyways/" },
+  { es: "/roscas-trapezoidales/", en: "/en/trapezoidal-thread/" },
+  { es: "/roscas-acme/", en: "/en/acme-thread/" },
   { es: "/tablas/", en: "/en/tables/" },
   { es: "/cadenas/", en: "/en/chains/" },
   { es: "/guias/", en: "/en/guides/" },

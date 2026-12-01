@@ -7,7 +7,7 @@ import { SITIO } from "@/lib/sitio";
 export const dynamic = "force-static";
 
 const PRIORIDAD: Record<string, number> = {
-  "/": 1, "/transmision/": 0.9, "/identificar/": 0.9, "/engranajes/": 0.9, "/cremalleras/": 0.8, "/rodamientos/": 0.9, "/chavetas/": 0.9, "/tablas/": 0.8,
+  "/": 1, "/transmision/": 0.9, "/identificar/": 0.9, "/engranajes/": 0.9, "/cremalleras/": 0.8, "/rodamientos/": 0.9, "/chavetas/": 0.9, "/roscas-trapezoidales/": 0.9, "/roscas-acme/": 0.9, "/tablas/": 0.8,
   "/cadenas/": 0.7, "/guias/": 0.7, "/acerca/": 0.3, "/contacto/": 0.3, "/privacidad/": 0.2,
 };
 

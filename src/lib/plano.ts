@@ -478,7 +478,7 @@ export function svgPlano(pl: Plano): string {
 }
 
 /** Parte un texto en líneas de hasta n caracteres, por palabras. */
-function partir(s: string, n: number): string[] {
+export function partir(s: string, n: number): string[] {
   const out: string[] = [];
   let lin = "";
   for (const w of s.split(" ")) {
@@ -489,7 +489,7 @@ function partir(s: string, n: number): string[] {
 }
 
 /** Segmentos de achurado a 45° dentro de los polígonos, sin pasar por los huecos. Coordenadas de hoja. */
-function achurado(polis: [number, number][][], huecos: [number, number][][], paso: number): [[number, number], [number, number]][] {
+export function achurado(polis: [number, number][][], huecos: [number, number][][], paso: number): [[number, number], [number, number]][] {
   const todos = polis.flat();
   const cMin = Math.min(...todos.map(([x, y]) => x + y)), cMax = Math.max(...todos.map(([x, y]) => x + y));
   const dc = paso * Math.SQRT2;
