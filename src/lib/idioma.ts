@@ -18,6 +18,7 @@ export const RUTAS: { es: string; en: string }[] = [
   { es: "/tablas/", en: "/en/tables/" },
   { es: "/cadenas/", en: "/en/chains/" },
   { es: "/guias/", en: "/en/guides/" },
+  { es: "/docentes/", en: "/en/teachers/" },
   { es: "/acerca/", en: "/en/about/" },
   { es: "/contacto/", en: "/en/contact/" },
   { es: "/privacidad/", en: "/en/privacy/" },

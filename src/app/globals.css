@@ -510,3 +510,17 @@ select:focus, input:focus, button:focus-visible, .chip:has(input:focus-visible) 
   .rosca-entradas .campo:first-child { grid-column: 1 / -1; }
   .entradas-3 { grid-template-columns: 1fr 1fr; }
 }
+
+/* Ejercicios para docentes */
+.ejercicios { display: flex; flex-direction: column; gap: 16px; }
+.ejercicio { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 18px 20px 6px; }
+.ejercicio > header { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
+.ejercicio h3 { margin: 0; font-size: 18px; }
+.ejercicio-n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--acento); color: var(--acento-ink); display: grid; place-items: center; font-weight: 800; }
+.ejercicio-ramo { margin: 2px 0 0; font-size: 13px; color: var(--ink-3); }
+.ejercicio ol { padding-left: 22px; }
+.ejercicio ol li { margin-bottom: 4px; }
+.ejercicio .btn-prim { text-decoration: none; }
+.ejercicio details { margin: 8px 0 14px; }
+.ejercicio details ol { padding: 0 18px 12px 40px; color: var(--ink-2); }
+@media print { .ejercicio { break-inside: avoid; border-color: #999; } .ejercicio details { display: none; } }
