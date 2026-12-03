@@ -4,6 +4,7 @@ import { GUIAS, GUIAS_EN } from "@/lib/guias";
 import type { Idioma } from "@/lib/idioma";
 import { SITIO } from "@/lib/sitio";
 import { Cabecera } from "./Cabecera";
+import { Instalar } from "./Instalar";
 
 const sans = Manrope({ subsets: ["latin"], variable: "--f-sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--f-mono", display: "swap", weight: ["500", "600", "700"] });
@@ -40,6 +41,9 @@ export function Esqueleto({ l, children }: { l: Idioma; children: React.ReactNod
   return (
     <html lang={l} data-theme="dark" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
+        <link rel="manifest" href={l === "en" ? "/en/manifest.webmanifest" : "/manifest.webmanifest"} />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Piñonario" />
         <script dangerouslySetInnerHTML={{ __html: scriptTema }} />
         <script dangerouslySetInnerHTML={{ __html: scriptNoContar }} />
         {/* Estadísticas sin cookies (Umami); los clics marcados con data-umami-event se cuentan como eventos; exclude-search: cambiar valores de la calculadora (?z=…) no suma páginas vistas */}
@@ -58,6 +62,7 @@ export function Esqueleto({ l, children }: { l: Idioma; children: React.ReactNod
           <div className="pie-in">
             <span>{SITIO.nombre} · {p.l1}</span>
             <span>{p.l2}</span>
+            <Instalar l={l} />
           </div>
         </footer>
       </body>
