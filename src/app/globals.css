@@ -529,3 +529,4 @@ select:focus, input:focus, button:focus-visible, .chip:has(input:focus-visible) 
 .instalar-btn { font: inherit; font-size: 13px; font-weight: 650; color: var(--acento); background: transparent; border: 1px solid var(--acento-borde); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
 .instalar-btn:hover { background: var(--panel-2); }
 .instalar-nota { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); max-width: 360px; }
+.marca-logo { color: var(--acento); flex: none; vertical-align: -6px; }
